@@ -1,0 +1,25 @@
+MI BEBÊ — PROJETO PREPARADO PARA COMPILAÇÃO ONLINE
+
+Este pacote inclui o projeto Android e um fluxo automático para compilar o APK gratuitamente pelo GitHub Actions.
+Você NÃO precisa instalar Android Studio nem programas no computador.
+
+O APK ainda não foi compilado nem testado em aparelho real.
+Compatibilidade planejada: Android 8.0 ou superior (API 26+).
+
+FUNÇÕES INCLUÍDAS NESTA BASE:
+- Registrar mamadeiras em ml e horário.
+- Editar e excluir registros.
+- Lembrete recorrente configurado inicialmente para 3 horas.
+- Botão para testar notificação.
+- Controle simples de início/fim do sono.
+- Dados salvos no aparelho.
+
+IMPORTANTE:
+- O lembrete usa alarmes do Android em modo econômico; o horário pode variar conforme o aparelho e a economia de bateria.
+- É necessário permitir notificações quando o Android pedir.
+- O Samsung pode exigir liberar o app da economia de bateria.
+- Não envia SMS nem faz ligações.
+- O projeto será compilado online; depois será necessário baixar o APK e testar no Galaxy A10.
+
+PRÓXIMA ETAPA:
+Enviar esta pasta para um repositório GitHub e iniciar a compilação automática em Actions.
