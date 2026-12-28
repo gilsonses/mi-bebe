@@ -1,0 +1,50 @@
+
+name: Gerar APK do Mi Bebê
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Preparar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Preparar arquivos Android
+        run: |
+          mkdir -p app/src/main/java/br/com/mibebe
+          cp AndroidManifest.xml app/src/main/AndroidManifest.xml
+          cp MainActivity.java app/src/main/java/br/com/mibebe/
+          cp BootReceiver.java app/src/main/java/br/com/mibebe/
+          cp FeedingAlarmReceiver.java app/src/main/java/br/com/mibebe/
+          cp "build (1).gradle" app/build.gradle
+
+      - name: Preparar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Preparar Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Instalar Android 35
+        run: sdkmanager "platforms;android-35" "build-tools;35.0.0"
+
+      - name: Gerar APK
+        run: gradle assembleDebug
+
+      - name: Salvar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiBebe-APK
+          path: app/build/outputs/apk/debug/app-debug.apk
