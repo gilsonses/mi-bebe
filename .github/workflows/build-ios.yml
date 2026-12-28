@@ -1,0 +1,122 @@
+name: Build Mi Bebe iOS IPA
+
+on:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Instalar ferramentas
+        run: |
+          sudo xcode-select -s /Applications/Xcode.app
+          xcodebuild -version
+
+      - name: Criar projeto iOS
+        run: |
+          mkdir -p MiBebe/ MiBebe.xcodeproj
+
+          cat > MiBebe/Info.plist <<'EOF'
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>CFBundleIdentifier</key>
+            <string>br.com.mibebe.app</string>
+            <key>CFBundleName</key>
+            <string>Mi Bebê</string>
+            <key>CFBundleVersion</key>
+            <string>1</string>
+            <key>CFBundleShortVersionString</key>
+            <string>1.0</string>
+            <key>UILaunchScreen</key>
+            <dict/>
+            <key>NSAppTransportSecurity</key>
+            <dict>
+              <key>NSAllowsArbitraryLoads</key>
+              <true/>
+            </dict>
+          </dict>
+          </plist>
+          EOF
+
+          cat > MiBebe/main.swift <<'EOF'
+          import SwiftUI
+          import WebKit
+
+          @main
+          struct MiBebeApp: App {
+              var body: some Scene {
+                  WindowGroup {
+                      ContentView()
+                  }
+              }
+          }
+
+          struct ContentView: View {
+              var body: some View {
+                  WebView()
+                      .ignoresSafeArea()
+              }
+          }
+
+          struct WebView: UIViewRepresentable {
+              func makeUIView(context: Context) -> WKWebView {
+                  let web = WKWebView()
+                  if let url = URL(string: "https://gilsonses.github.io/mi-bebe/") {
+                      web.load(URLRequest(url: url))
+                  }
+                  return web
+              }
+
+              func updateUIView(_ uiView: WKWebView, context: Context) {}
+          }
+          EOF
+
+          cat > project.yml <<'EOF'
+          name: MiBebe
+          options:
+            bundleIdPrefix: br.com.mibebe
+          targets:
+            MiBebe:
+              type: application
+              platform: iOS
+              deploymentTarget: "15.0"
+              sources:
+                - MiBebe
+              settings:
+                base:
+                  PRODUCT_BUNDLE_IDENTIFIER: br.com.mibebe.app
+                  INFOPLIST_FILE: MiBebe/Info.plist
+                  SWIFT_VERSION: 5.0
+          EOF
+
+      - name: Instalar XcodeGen
+        run: brew install xcodegen
+
+      - name: Gerar projeto
+        run: xcodegen generate
+
+      - name: Compilar IPA
+        run: |
+          xcodebuild \
+            -project MiBebe.xcodeproj \
+            -scheme MiBebe \
+            -sdk iphoneos \
+            -configuration Release \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO
+
+          mkdir Payload
+          cp -r build/Build/Products/Release-iphoneos/MiBebe.app Payload/
+          zip -r MiBebe.ipa Payload
+
+      - name: Disponibilizar IPA
+        uses: actions/upload-artifact@v4
+        with:
+          name: MiBebe-IPA
+          path: MiBebe.ipa
