@@ -2,8 +2,12 @@
   "name": "Mi Bebê",
   "short_name": "Mi Bebê",
   "start_url": "./",
+  "scope": "./",
   "display": "standalone",
-  "background_color": "#f1f7fb",
-  "theme_color": "#eaf4fa",
-  "lang": "pt-BR"
+  "background_color": "#eff9ff",
+  "theme_color": "#dff2ff",
+  "icons": [
+    {"src":"icon-192.png","sizes":"192x192","type":"image/png"},
+    {"src":"icon-512.png","sizes":"512x512","type":"image/png"}
+  ]
 }

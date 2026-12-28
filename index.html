@@ -1,30 +1,166 @@
-<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#eaf4fa"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Mi Bebê"><link rel="manifest" href="manifest.json"><title>Mi Bebê</title><style>
-:root{--bg:#f1f7fb;--card:#fff;--ink:#344b5c;--muted:#8297a6;--line:#dce9f1;--accent:#82b2d0;--soft:#e5f1f8}*{box-sizing:border-box}body{margin:0;padding:env(safe-area-inset-top) 16px 90px;background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,sans-serif}header{padding:22px 4px}h1{font:500 30px Georgia;margin:0}.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;margin:12px 0}.muted,small,label{color:var(--muted);font-size:13px}.big{font:36px Georgia;margin:8px 0}button,input,select{font:inherit}button{border:0;border-radius:12px;padding:12px;background:var(--soft);color:var(--ink);font-weight:600}button.primary{background:var(--accent);color:white}button:disabled{opacity:.4}.row{display:flex;gap:8px}.row>*{flex:1}input,select{width:100%;padding:12px;border:1px solid var(--line);border-radius:10px;margin:6px 0 12px}nav{position:fixed;bottom:0;left:0;right:0;display:flex;justify-content:space-around;background:#f8fcf0ee;padding:10px 5px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--line)}nav button{background:transparent}.tab{display:none}.tab.active{display:block}.item{padding:12px 0;border-bottom:1px solid var(--line);display:flex;justify-content:space-between;gap:8px;align-items:center}.item button{padding:7px;font-size:12px}.notice{background:#edf5fa;padding:12px;border-radius:12px;font-size:13px;line-height:1.4}
-</style></head><body><header><h1>Mi Bebê</h1><small>Cuidado em cada momento.</small></header>
-<section id="inicio" class="tab active"><div class="card"><small>Tempo desde a última mamadeira</small><div class="big" id="elapsed">—</div><div id="last" class="muted">Nenhuma mamadeira registrada.</div></div>
-<div class="card"><b>Registrar mamadeira</b><label>Quantidade (ml)</label><input id="ml" type="number" min="1" placeholder="Ex.: 120"><div class="row"><button class="primary" id="start" onclick="start()">Iniciar</button><button id="finish" onclick="finish()" disabled>Finalizar</button></div><p id="status" class="muted">Inicie e finalize quando terminar.</p></div>
-<div class="card"><b>Resumo de hoje</b><p id="summary" class="muted">0 mamadeiras · 0 ml</p><small>Próximo lembrete: </small><b id="next">—</b></div><div class="card"><b>Últimas mamadeiras</b><div id="recent"></div></div></section>
-<section id="sono" class="tab"><div class="card"><b>Registro de sono</b><div class="row"><button class="primary" onclick="sleepStart()">Iniciar sono</button><button onclick="sleepEnd()">Finalizar sono</button></div><p id="sleepstatus" class="muted">Nenhum sono em andamento.</p><div id="sleeps"></div></div></section>
-<section id="historico" class="tab"><div class="card"><b>Histórico diário</b><input type="date" id="day" onchange="history()"><div id="history"></div></div></section>
-<section id="ajustes" class="tab"><div class="card"><b>Lembretes</b><label>Intervalo entre mamadeiras</label><select id="interval"><option value="1">1 hora</option><option value="1.5">1h30</option><option value="2">2 horas</option><option value="2.5">2h30</option><option value="3">3 horas</option><option value="4">4 horas</option></select><label>Repetir alerta (com app aberto)</label><select id="repeat"><option value="5">5 minutos</option><option value="10">10 minutos</option><option value="15">15 minutos</option></select><button class="primary" onclick="saveSettings()">Salvar</button><button onclick="notifyPermission()">Ativar notificações</button><p class="notice">Atenção: o alarme sonoro desta versão funciona enquanto o aplicativo está aberto e ativo. O iOS pode suspender páginas em segundo plano. Para garantir alarmes quando o app estiver fechado, será necessária uma versão nativa para iPhone. Notificações web dependem da versão do iOS, instalação na Tela de Início e permissões.</p></div></section>
-<nav><button onclick="tab('inicio')">Início</button><button onclick="tab('sono')">Sono</button><button onclick="tab('historico')">Histórico</button><button onclick="tab('ajustes')">Ajustes</button></nav>
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dff2ff">
+<title>Mi Bebê</title>
+<link rel="manifest" href="manifest.json">
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;500;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap');
+:root{--blue:#8bcdf2;--deep:#377da9;--pale:#eff9ff;--ink:#31536b;--pink:#ffe8f0;--white:#fff}
+*{box-sizing:border-box} body{margin:0;background:linear-gradient(180deg,#e9f7ff 0%,#f8fcff 55%,#eef8ff 100%);color:var(--ink);font-family:'Nunito',system-ui,sans-serif}
+header{padding:26px 18px 20px;text-align:center;background:radial-gradient(circle at 15% 15%,#fff 0 5px,transparent 6px),linear-gradient(135deg,#bfe7ff,#e8f7ff);border-radius:0 0 32px 32px;box-shadow:0 5px 18px #8bbbd522}
+h1{font-family:'Baloo 2',system-ui,sans-serif;font-size:2.45rem;line-height:1;margin:0;color:#347eaa;font-weight:800;letter-spacing:.3px}
+.subtitle{margin:7px 0 0;font-size:.92rem;font-weight:800;color:#6397b7}
+.decor{font-size:1.2rem;letter-spacing:9px;margin-bottom:5px}
+main{max-width:620px;margin:auto;padding:16px 14px 38px}
+.card{background:#fff;border:1px solid #dceffc;border-radius:23px;padding:17px;margin:13px 0;box-shadow:0 7px 22px #7fb5d51a}
+h2{font-family:'Baloo 2',system-ui,sans-serif;font-size:1.38rem;margin:0 0 12px;color:#377da9}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:120px}
+label{display:block;font-size:.83rem;font-weight:900;margin:8px 0 5px;color:#668ba4}
+input,select{width:100%;border:1.5px solid #d3eaf8;background:#f8fcff;border-radius:14px;padding:12px;color:#31536b;font:700 1rem 'Nunito',sans-serif;outline:none}
+input:focus,select:focus{border-color:#7fc5ed;box-shadow:0 0 0 3px #cdeeff}
+button{border:0;border-radius:15px;padding:12px 16px;background:#75bde7;color:#fff;font:900 1rem 'Nunito',sans-serif;cursor:pointer;box-shadow:0 4px 0 #4e9bca}
+button:active{transform:translateY(2px);box-shadow:0 2px 0 #4e9bca}
+button.secondary{background:#e9f6ff;color:#397da7;box-shadow:0 4px 0 #c9e7f8}
+button.danger{background:#ffe8ee;color:#c35d79;box-shadow:0 4px 0 #f4cbd6}
+button.small{padding:8px 11px;font-size:.85rem;border-radius:12px}
+.full{width:100%;margin-top:12px}
+.hint{font-size:.82rem;color:#7797ac;line-height:1.4;margin:9px 0 0}
+.timer{font-family:'Baloo 2',sans-serif;font-size:2rem;font-weight:800;color:#428bb8;text-align:center;margin:4px 0}
+.entry{border:1px solid #e0f0fa;border-radius:17px;padding:12px;margin:9px 0;background:#fbfdff}
+.entrytop{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.entry strong{font-size:1rem;color:#397da7}.meta{font-size:.86rem;color:#7694a8;margin-top:4px}
+.actions{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.empty{text-align:center;color:#88a7ba;padding:16px;font-weight:700}
+.pill{display:inline-block;background:#e8f6ff;color:#4b8bb3;padding:4px 10px;border-radius:20px;font-size:.78rem;font-weight:900}
+footer{text-align:center;color:#91adbf;font-size:.8rem;padding:10px 0 24px}
+</style>
+</head>
+<body>
+<header>
+ <div class="decor">☁️ ✨ 🧸 ✨ ☁️</div>
+ <h1>Mi Bebê</h1>
+ <p class="subtitle">Um carinho em cada cuidado 💙</p>
+</header>
+<main>
+ <section class="card">
+  <h2>🍼 Nova mamadeira</h2>
+  <div class="row">
+   <div><label for="amount">Quantidade (ml)</label><input id="amount" type="number" min="1" step="1" placeholder="Ex.: 120"></div>
+   <div><label for="feedTime">Horário</label><input id="feedTime" type="time"></div>
+  </div>
+  <button class="full" id="saveFeed">Salvar mamadeira 💙</button>
+  <p class="hint">Você poderá alterar a quantidade e o horário depois, no histórico.</p>
+ </section>
+ <section class="card">
+  <h2>⏰ Lembrete da próxima mamadeira</h2>
+  <div class="row">
+   <div><label for="interval">Repetir a cada</label><select id="interval"><option value="2">2 horas</option><option value="2.5">2 horas e 30 min</option><option value="3" selected>3 horas</option><option value="3.5">3 horas e 30 min</option><option value="4">4 horas</option><option value="5">5 horas</option><option value="6">6 horas</option></select></div>
+   <div><label for="alarmEnabled">Alarme</label><select id="alarmEnabled"><option value="yes">Ativado</option><option value="no">Desativado</option></select></div>
+  </div>
+  <div class="timer" id="nextTime">--:--</div>
+  <button class="full" id="startAlarm">Ativar lembrete e som 🔔</button>
+  <p class="hint">Importante: o som e a notificação dependem de o Mi Bebê estar aberto e ativo. O iPhone pode suspender alarmes de páginas fechadas; não substitui um despertador nativo.</p>
+ </section>
+ <section class="card">
+  <h2>📖 Histórico de mamadeiras</h2>
+  <div id="history"></div>
+ </section>
+ <section class="card">
+  <h2>🌙 Sono do bebê</h2>
+  <div class="row">
+   <button id="sleepStart" class="secondary">Começar sono</button>
+   <button id="sleepEnd" class="secondary">Finalizar sono</button>
+  </div>
+  <p class="hint" id="sleepStatus">Nenhum sono em andamento.</p>
+  <div id="sleepHistory"></div>
+ </section>
+ <footer>Feito com carinho para acompanhar cada momento 💙</footer>
+</main>
 <script>
-const K='mibebe-v2';let d;try{d=JSON.parse(localStorage.getItem(K)||'null')}catch(e){}if(!d){let old={};try{old=JSON.parse(localStorage.getItem('mibebe-v1')||'{}')}catch(e){}d={feeds:(old.feeds||[]).map(x=>({id:String(x.start),start:x.start,end:x.end||x.start,ml:0})),sleeps:old.sleeps||[],active:null,sleep:null,interval:old.interval||2,repeat:10,lastAlarm:0}}
-const $=x=>document.getElementById(x),save=()=>localStorage.setItem(K,JSON.stringify(d)),date=t=>new Date(t).toLocaleDateString('pt-BR'),time=t=>new Date(t).toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'}),dur=n=>{let m=Math.floor(n/60000);return Math.floor(m/60)+'h '+m%60+'min'},key=t=>{let x=new Date(t);return x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')};
-function tab(id){document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('active',x.id===id));if(id==='historico')history()}
-function start(){if(d.active)return;d.active={id:String(Date.now()),start:Date.now(),ml:+$('ml').value||0};save();render()}
-function finish(){if(!d.active)return;d.feeds.push({...d.active,end:Date.now()});d.active=null;d.lastAlarm=0;save();render()}
-function edit(id){let f=d.feeds.find(x=>x.id===id),v=prompt('Quantidade em ml:',f.ml||0);if(v===null)return;let n=+v;if(!n||n<1){alert('Informe uma quantidade válida.');return}let tm=prompt('Horário (HH:MM):',time(f.start));if(tm){let [h,m]=tm.split(':').map(Number);let dt=new Date(f.start);dt.setHours(h,m,0,0);let delta=dt.getTime()-f.start;f.start=dt.getTime();f.end+=delta}f.ml=n;save();render()}
-function del(id){if(confirm('Excluir esta mamadeira?')){d.feeds=d.feeds.filter(x=>x.id!==id);save();render()}}
-function sleepStart(){if(!d.sleep){d.sleep={start:Date.now()};save();render()}}
-function sleepEnd(){if(d.sleep){d.sleeps.push({...d.sleep,end:Date.now()});d.sleep=null;save();render()}}
-function saveSettings(){d.interval=+$('interval').value;d.repeat=+$('repeat').value;save();render();alert('Configurações salvas.')}
-async function notifyPermission(){if(!('Notification'in window)){alert('Notificações não disponíveis neste navegador.');return}let x=await Notification.requestPermission();alert('Permissão: '+x)}
-function alarm(){try{let c=new(window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.frequency.value=880;g.gain.value=.2;o.connect(g);g.connect(c.destination);o.start();setTimeout(()=>{o.stop();c.close()},1200)}catch(e){}if('Notification'in window&&Notification.permission==='granted')try{new Notification('Mi Bebê — hora da mamadeira',{body:'Está na hora da próxima mamadeira.'})}catch(e){}}
-function history(){let day=$('day').value||key(Date.now());$('day').value=day;let a=d.feeds.filter(x=>key(x.start)===day);$('history').innerHTML=a.length?a.map(x=>row(x)).join(''):'<p class="muted">Nenhum registro neste dia.</p>'}
-function row(x){return `<div class="item"><span>${date(x.start)} ${time(x.start)}<br><small>${x.ml||'—'} ml · ${dur((x.end||x.start)-x.start)}</small></span><span><button onclick="edit('${x.id}')">Editar</button> <button onclick="del('${x.id}')">Excluir</button></span></div>`}
-function render(){let now=Date.now(),a=d.feeds.filter(x=>key(x.start)===key(now)),last=[...d.feeds].sort((x,y)=>y.start-x.start)[0];$('elapsed').textContent=last?dur(now-last.start):'—';$('last').textContent=last?'Última: '+date(last.start)+' às '+time(last.start):'Nenhuma mamadeira registrada.';$('summary').textContent=a.length+' mamadeiras · '+a.reduce((s,x)=>s+(x.ml||0),0)+' ml';$('next').textContent=last?time(last.start+d.interval*3600000):'após a primeira mamadeira';$('start').disabled=!!d.active;$('finish').disabled=!d.active;$('status').textContent=d.active?'Mamadeira iniciada às '+time(d.active.start):'Inicie e finalize quando terminar.';$('recent').innerHTML=[...d.feeds].sort((x,y)=>y.start-x.start).slice(0,8).map(row).join('')||'<p class="muted">Sem registros.</p>';$('sleepstatus').textContent=d.sleep?'Sono iniciado às '+time(d.sleep.start):'Nenhum sono em andamento.';$('sleeps').innerHTML=d.sleeps.slice().reverse().map(x=>`<div class="item">${date(x.start)} ${time(x.start)} – ${time(x.end)} <b>${dur(x.end-x.start)}</b></div>`).join('');$('interval').value=d.interval;$('repeat').value=d.repeat;history()}
-function exportData(){let a=document.createElement('a'),u=URL.createObjectURL(new Blob([JSON.stringify(d,null,2)],{type:'application/json'}));a.href=u;a.download='mi-bebe-dados.json';a.click();URL.revokeObjectURL(u)}
-$('day').value=key(Date.now());render();setInterval(()=>{let last=[...d.feeds].sort((a,b)=>b.start-a.start)[0],now=Date.now();if(last){$('elapsed').textContent=dur(now-last.start);let due=last.start+d.interval*3600000;if(now>=due&&(!d.lastAlarm||now-d.lastAlarm>=d.repeat*60000)){d.lastAlarm=now;save();alarm()}}},15000);
-if('serviceWorker'in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
-</script></body></html>
+const $=id=>document.getElementById(id);
+const today=()=>new Date().toLocaleDateString('pt-BR');
+const nowTime=()=>{const d=new Date();return `${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}`};
+let feeds=[], sleeps=[], sleepStarted=null, alarmTimer=null, alarmOn=false, intervalHours=3, lastFeed=null;
+function load(){
+ try{
+  const v3=JSON.parse(localStorage.getItem('mibebe-v3')||'null');
+  if(v3){feeds=Array.isArray(v3.feeds)?v3.feeds:[];sleeps=Array.isArray(v3.sleeps)?v3.sleeps:[];sleepStarted=v3.sleepStarted||null;intervalHours=Number(v3.intervalHours)||3;lastFeed=v3.lastFeed||null;}
+  else{
+   // Mantém os dados antigos no aparelho e tenta aproveitar registros conhecidos.
+   const old=JSON.parse(localStorage.getItem('mibebe-v2')||'null')||JSON.parse(localStorage.getItem('mibebe-v1')||'null');
+   if(old){
+    const arr=old.feeds||old.mamadeiras||old.mamadas||old.feedings||[];
+    feeds=Array.isArray(arr)?arr.map((x,i)=>({id:x.id||Date.now()+i,amount:Number(x.amount??x.ml??x.quantidade??0),time:x.time||x.horario||x.dateTime||nowTime(),date:x.date||x.data||today(),createdAt:x.createdAt||Date.now()})):[];
+    sleeps=Array.isArray(old.sleeps)?old.sleeps:[];
+    intervalHours=Number(old.intervalHours)||3;
+   }
+  }
+ }catch(e){console.log('Não foi possível ler os registros antigos',e)}
+ $('interval').value=String(intervalHours);
+ $('feedTime').value=nowTime();
+ render();
+}
+function save(){localStorage.setItem('mibebe-v3',JSON.stringify({feeds,sleeps,sleepStarted,intervalHours,lastFeed}));}
+function render(){
+ const h=$('history');h.innerHTML='';
+ if(!feeds.length){h.innerHTML='<div class="empty">As mamadeiras registradas aparecerão aqui 🧸</div>';}
+ [...feeds].sort((a,b)=>(b.createdAt||0)-(a.createdAt||0)).forEach(f=>{
+  const el=document.createElement('div');el.className='entry';
+  const date=f.date||today();
+  el.innerHTML=`<div class="entrytop"><strong>🍼 ${Number(f.amount)||0} ml</strong><span class="pill">${escapeHtml(f.time||'--:--')}</span></div><div class="meta">${escapeHtml(date)}</div><div class="actions"><button class="small secondary" data-edit="${f.id}">Editar ✏️</button><button class="small danger" data-del="${f.id}">Excluir</button></div>`;
+  h.appendChild(el);
+ });
+ h.querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>editFeed(b.dataset.edit));
+ h.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{if(confirm('Excluir esta mamadeira?')){feeds=feeds.filter(f=>String(f.id)!==String(b.dataset.del));save();render();}});
+ const sh=$('sleepHistory');sh.innerHTML=sleeps.slice(-5).reverse().map(s=>`<div class="entry"><strong>🌙 ${escapeHtml(s.start||'')} – ${escapeHtml(s.end||'')}</strong><div class="meta">${escapeHtml(s.date||'')}</div></div>`).join('');
+ $('sleepStatus').textContent=sleepStarted?`Sono iniciado às ${sleepStarted.time}.`:'Nenhum sono em andamento.';
+ updateNext();
+}
+function escapeHtml(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function editFeed(id){
+ const f=feeds.find(x=>String(x.id)===String(id));if(!f)return;
+ const amount=prompt('Altere a quantidade em ml:',String(f.amount??''));if(amount===null)return;
+ const n=Number(amount);if(!Number.isFinite(n)||n<=0){alert('Informe uma quantidade válida.');return;}
+ const time=prompt('Altere o horário (HH:MM):',f.time||nowTime());if(time===null)return;
+ if(!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(time)){alert('Use o formato HH:MM, por exemplo 14:30.');return;}
+ f.amount=n;f.time=time;save();render();
+}
+$('saveFeed').onclick=()=>{
+ const amount=Number($('amount').value),time=$('feedTime').value;
+ if(!amount||amount<=0||!time){alert('Informe a quantidade e o horário.');return;}
+ const feed={id:Date.now(),amount,time,date:today(),createdAt:Date.now()};
+ feeds.push(feed);lastFeed=feed;intervalHours=Number($('interval').value)||3;save();$('amount').value='';render();playChime();
+};
+$('interval').onchange=()=>{intervalHours=Number($('interval').value)||3;save();updateNext();};
+function updateNext(){
+ const f=feeds.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];
+ if(!f){$('nextTime').textContent='Registre uma mamadeira';return;}
+ const [hh,mm]=(f.time||nowTime()).split(':').map(Number);
+ const d=new Date();d.setHours(hh,mm,0,0);d.setMinutes(d.getMinutes()+intervalHours*60);
+ $('nextTime').textContent=`Próxima: ${d.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})}`;
+}
+function playChime(){
+ try{const C=window.AudioContext||window.webkitAudioContext;if(!C)return;const c=new C();[659,784,988].forEach((freq,i)=>{const o=c.createOscillator(),g=c.createGain();o.frequency.value=freq;o.connect(g);g.connect(c.destination);g.gain.setValueAtTime(.001,c.currentTime+i*.18);g.gain.exponentialRampToValueAtTime(.18,c.currentTime+i*.18+.03);g.gain.exponentialRampToValueAtTime(.001,c.currentTime+i*.18+.25);o.start(c.currentTime+i*.18);o.stop(c.currentTime+i*.18+.27);});setTimeout(()=>c.close(),1200);}catch(e){}
+}
+$('startAlarm').onclick=async()=>{
+ if(alarmTimer){clearInterval(alarmTimer);alarmTimer=null;alarmOn=false;$('startAlarm').textContent='Ativar lembrete e som 🔔';return;}
+ if('Notification'in window && Notification.permission==='default'){try{await Notification.requestPermission()}catch(e){}}
+ alarmOn=true;$('startAlarm').textContent='Desativar lembrete 🔕';
+ alarmTimer=setInterval(()=>{
+  if(!alarmOn)return;
+  const f=feeds.slice().sort((a,b)=>(b.createdAt||0)-(a.createdAt||0))[0];if(!f)return;
+  const [hh,mm]=(f.time||nowTime()).split(':').map(Number);const due=new Date();due.setHours(hh,mm,0,0);due.setMinutes(due.getMinutes()+intervalHours*60);
+  if(Date.now()>=due.getTime() && Date.now()-due.getTime()<60000){playChime();if('Notification'in window&&Notification.permission==='granted')new Notification('Hora da mamadeira 🍼',{body:'Confira o Mi Bebê.'});}
+ },15000);
+ playChime();
+};
+$('sleepStart').onclick=()=>{if(sleepStarted){alert('Já existe um sono em andamento.');return;}sleepStarted={time:nowTime(),date:today()};save();render();};
+$('sleepEnd').onclick=()=>{if(!sleepStarted){alert('Nenhum sono em andamento.');return;}sleeps.push({start:sleepStarted.time,end:nowTime(),date:sleepStarted.date});sleepStarted=null;save();render();};
+if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+load();
+</script>
+</body>
+</html>
