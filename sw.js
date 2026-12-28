@@ -1,4 +1,4 @@
-const CACHE_NAME = 'mi-bebe-cache-v3';
+const CACHE_NAME = 'mi-bebe-cache-v4';
 const FILES = ['./','./index.html','./manifest.json','./icon-192.png','./icon-512.png'];
 self.addEventListener('install', event => {
   self.skipWaiting();

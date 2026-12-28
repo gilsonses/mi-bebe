@@ -64,6 +64,30 @@ footer{text-align:center;color:#91adbf;font-size:.8rem;padding:10px 0 24px}
   <button class="full" id="startAlarm">Ativar lembrete e som 🔔</button>
   <p class="hint">Importante: o som e a notificação dependem de o Mi Bebê estar aberto e ativo. O iPhone pode suspender alarmes de páginas fechadas; não substitui um despertador nativo.</p>
  </section>
+
+ <section class="card" id="phoneAlerts">
+  <h2>📲 Avisos por telefone</h2>
+  <label for="phoneNumber">Seu número com DDD</label>
+  <input id="phoneNumber" type="tel" inputmode="tel" placeholder="+55 (62) 99999-9999" autocomplete="tel">
+  <div class="row">
+   <div style="display:flex;align-items:center;gap:9px;padding:10px 2px">
+    <input id="smsEnabled" type="checkbox" style="width:20px;height:20px;accent-color:#67b4e2">
+    <label for="smsEnabled" style="margin:0">Receber SMS</label>
+   </div>
+   <div style="display:flex;align-items:center;gap:9px;padding:10px 2px">
+    <input id="callEnabled" type="checkbox" style="width:20px;height:20px;accent-color:#67b4e2">
+    <label for="callEnabled" style="margin:0">Receber ligação</label>
+   </div>
+  </div>
+  <button class="full" id="savePhone">Salvar número e preferências 💙</button>
+  <div class="row" style="margin-top:12px">
+   <button class="secondary" id="testSms">📩 Testar SMS</button>
+   <button class="secondary" id="testCall">📞 Testar ligação</button>
+  </div>
+  <p class="hint" id="phoneStatus" role="status">Os testes serão ativados quando o serviço de envio estiver conectado.</p>
+  <p class="hint">Seu número e preferências ficam salvos neste aparelho. Para enviar SMS ou fazer ligações de verdade, é necessária uma integração externa com serviço de mensagens e chamadas.</p>
+ </section>
+
  <section class="card">
   <h2>📖 Histórico de mamadeiras</h2>
   <div id="history"></div>
@@ -159,6 +183,26 @@ $('startAlarm').onclick=async()=>{
 };
 $('sleepStart').onclick=()=>{if(sleepStarted){alert('Já existe um sono em andamento.');return;}sleepStarted={time:nowTime(),date:today()};save();render();};
 $('sleepEnd').onclick=()=>{if(!sleepStarted){alert('Nenhum sono em andamento.');return;}sleeps.push({start:sleepStarted.time,end:nowTime(),date:sleepStarted.date});sleepStarted=null;save();render();};
+
+function savePhoneSettings(){
+ const phone=$('phoneNumber').value.trim();
+ const digits=phone.replace(/\D/g,'');
+ if(digits.length<10){alert('Informe um número válido com DDD.');return false;}
+ const settings={phone,sms:$('smsEnabled').checked,call:$('callEnabled').checked};
+ localStorage.setItem('mibebe-phone-settings',JSON.stringify(settings));
+ $('phoneStatus').textContent='Número e preferências salvos neste aparelho. O envio ainda não está conectado.';
+ return true;
+}
+$('savePhone').onclick=savePhoneSettings;
+$('testSms').onclick=()=>{
+ if(!savePhoneSettings())return;
+ alert('O número foi salvo, mas o serviço de SMS ainda não está conectado. Nenhuma mensagem foi enviada.');
+};
+$('testCall').onclick=()=>{
+ if(!savePhoneSettings())return;
+ alert('O número foi salvo, mas o serviço de ligações ainda não está conectado. Nenhuma ligação foi realizada.');
+};
+
 if('serviceWorker'in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
 load();
 </script>
